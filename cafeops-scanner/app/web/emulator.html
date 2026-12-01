@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dock Scanner emulator</title>
+<!-- Local development only: tool/build_web.sh removes this file from production builds. -->
+<style>
+  :root {
+    --bg: #0b0d12; --panel: #161a22; --line: #262c38; --text: #e6e8ee; --muted: #9aa3b5;
+    --accent: #afc6ff; --accent-ink: #0f2a5e; --ok: #7bd88f; --warn: #ffd166;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .wrap { display: flex; gap: 28px; padding: 24px; min-height: 100%; align-items: flex-start; justify-content: center; flex-wrap: wrap; }
+  .device { position: relative; padding: 14px; border-radius: 44px; background: #1c1f27;
+    box-shadow: 0 0 0 2px #2c313c, 0 30px 80px rgba(0,0,0,.55); }
+  .device iframe { display: block; border: 0; background: #10131a; }
+  .screen { border-radius: 32px; overflow: hidden; background: #10131a; }
+  .statusbar { height: 32px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 22px; font-size: 13px; font-weight: 600; color: #e3e3e3; background: #262627; }
+  .statusbar .pill { width: 90px; height: 22px; border-radius: 12px; background: #000; }
+  .panel { width: 340px; max-width: 100%; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 20px; padding: 18px; position: sticky; top: 24px; }
+  h1 { font-size: 17px; margin: 0 0 2px; } h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em;
+    color: var(--muted); margin: 18px 0 8px; }
+  .sub { color: var(--muted); font-size: 12px; margin-bottom: 4px; }
+  .status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #555; } .dot.on { background: var(--ok); }
+  label { display: block; font-size: 12px; color: var(--muted); margin: 8px 0 4px; }
+  select, input[type=text] { width: 100%; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--line);
+    background: #0f1218; color: var(--text); font: inherit; }
+  .row { display: flex; gap: 8px; } .row > * { flex: 1; }
+  .toggle { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); }
+  .toggle:last-child { border-bottom: 0; } .toggle small { display: block; color: var(--muted); font-size: 11px; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  button { padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line); background: #0f1218;
+    color: var(--text); font: inherit; cursor: pointer; } button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+  .nav { width: 200px; }
+  .nav .buttons { flex-direction: column; flex-wrap: nowrap; }
+  .nav button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border-radius: 14px; }
+  .nav button .n { width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--line);
+    display: inline-flex; align-items: center; justify-content: center; font-size: 12px; color: var(--muted); flex: none; }
+  .nav button.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+  .nav button.active .n { border-color: var(--accent-ink); color: var(--accent-ink); }
+  code { color: var(--accent); font-size: 12px; }
+  .hint { color: var(--muted); font-size: 12px; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="device" id="device">
+    <div class="screen">
+      <div class="statusbar"><span id="clock">9:41</span><span class="pill"></span><span>5G ▮</span></div>
+      <iframe id="app" title="Dock Scanner" allow="camera"></iframe>
+    </div>
+  </div>
+
+  <aside class="panel">
+    <h1>Dock Scanner emulator</h1>
+    <div class="sub">Local test environment. All scanning is mocked.</div>
+    <span class="status"><span class="dot" id="dot"></span><span id="conn">Connecting…</span></span>
+
+    <h2>Device</h2>
+    <select id="deviceSel">
+      <option value="412x915">Pixel 8 · 412 × 915</option>
+      <option value="393x852">iPhone 15 · 393 × 852</option>
+      <option value="360x740">Small Android · 360 × 740</option>
+      <option value="430x932">iPhone 15 Pro Max · 430 × 932</option>
+    </select>
+
+    <h2>Step 1 · Barcode the camera "reads"</h2>
+    <select id="product"></select>
+    <label for="customGtin">Or any GTIN (e.g. a product that's not in the list)</label>
+    <input type="text" id="customGtin" inputmode="numeric" placeholder="14-digit GTIN">
+
+    <h2>Step 2 · Lot and best-by the camera "reads"</h2>
+    <div class="row">
+      <div><label for="lot">Lot</label><input type="text" id="lot"></div>
+      <div><label for="bestBy">Best by</label><input type="text" id="bestBy" placeholder="MM/DD/YYYY"></div>
+    </div>
+
+    <h2>Tag Assignment · QR tag the camera "reads"</h2>
+    <input type="text" id="nextTag" placeholder="Random free tag (e.g. QR-104555)">
+
+    <h2>Edge cases</h2>
+    <div id="toggles"></div>
+
+    <h2>App</h2>
+    <div class="buttons">
+      <button class="primary" id="reload">Reload app</button>
+      <button id="reset">Reset app data</button>
+      <button id="open">Open in new tab</button>
+    </div>
+    <div class="hint">Build <code id="build">–</code>. Code changes hot reload; the mock settings above survive reloads.</div>
+  </aside>
+
+  <aside class="panel nav">
+    <h1>Jump to</h1>
+    <div class="sub">Opens a demo batch if none is open.</div>
+    <h2>Setup</h2>
+    <div class="buttons" id="navSetup"></div>
+    <h2>Scanning steps</h2>
+    <div class="buttons" id="navSteps"></div>
+    <h2>Tagging</h2>
+    <div class="buttons" id="navTag"></div>
+  </aside>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const frame = $('app');
+const appUrl = new URL('./?sim=1', location.href).href;
+const toggles = [
+  ['barcodeNotFound', 'Barcode not found', 'Step 1 opens "Scanning barcode failed"'],
+  ['nextCaptureBlurry', 'Next capture blurry', 'One "Image looks blurry" review'],
+  ['lowLight', 'Low light', 'Turning the flash on clears it'],
+  ['ocrFails', "Lot and date can't be read", 'Step 2 opens with empty fields'],
+  ['tagInUse', 'Tag already in use', 'Next tag read is linked to another item'],
+  ['noWifi', 'No Wifi', 'Steps 1 and 2 fail to read; type the data'],
+];
+const saved = JSON.parse(localStorage.getItem('dock-emulator') || '{}');
+let state = Object.assign({ device: '412x915' }, saved);
+
+function persist() { localStorage.setItem('dock-emulator', JSON.stringify(state)); }
+
+function sizeDevice() {
+  const [w, h] = state.device.split('x').map(Number);
+  // The status bar takes the top 32 px, as in an installed app.
+  frame.width = w; frame.height = h - 32; $('deviceSel').value = state.device;
+}
+
+function send(values) {
+  frame.contentWindow && frame.contentWindow.postMessage({ source: 'dock-emulator', type: 'set', values }, location.origin);
+}
+
+function mockValues() {
+  const v = {};
+  for (const k of ['scanGtin', 'lot', 'bestBy', 'nextTag', ...toggles.map(t => t[0])]) if (k in state) v[k] = state[k];
+  return v;
+}
+
+function setValue(key, value) { state[key] = value; persist(); send({ [key]: value }); }
+
+// Toggles
+for (const [key, title, sub] of toggles) {
+  const row = document.createElement('div'); row.className = 'toggle';
+  row.innerHTML = `<div>${title}<small>${sub}</small></div><input type="checkbox" id="t-${key}">`;
+  $('toggles').append(row);
+  row.querySelector('input').addEventListener('change', (e) => setValue(key, e.target.checked));
+}
+
+// Products from the app's own fixtures.
+fetch('assets/assets/fixtures/products.json').then(r => r.json()).then(({ products }) => {
+  const sel = $('product');
+  sel.innerHTML = products.map(p => `<option value="${p.gtin}">${p.name} · ${p.gtin}</option>`).join('');
+  sel.value = state.scanGtin || products[0].gtin;
+});
+$('product').addEventListener('change', (e) => { $('customGtin').value = ''; setValue('scanGtin', e.target.value); });
+$('customGtin').addEventListener('change', (e) => { const g = e.target.value.trim(); if (g) setValue('scanGtin', g.padStart(14, '0')); });
+for (const key of ['lot', 'bestBy', 'nextTag']) $(key).addEventListener('change', (e) => setValue(key, e.target.value.trim()));
+
+$('deviceSel').addEventListener('change', (e) => { state.device = e.target.value; persist(); sizeDevice(); });
+$('reload').addEventListener('click', () => { frame.src = appUrl; });
+$('open').addEventListener('click', () => window.open(appUrl, '_blank'));
+$('reset').addEventListener('click', () => {
+  // Unload the app first so its database connection closes, then delete it.
+  frame.src = 'about:blank';
+  setTimeout(() => {
+    const req = indexedDB.deleteDatabase('dock_scanner');
+    req.onsuccess = req.onerror = req.onblocked = () => { frame.src = appUrl; };
+  }, 300);
+});
+
+// Jump buttons: one per screen of the core loop.
+const navButtons = {};
+function addNav(parent, target, num, label) {
+  const b = document.createElement('button');
+  b.innerHTML = `<span class="n">${num}</span>${label}`;
+  b.addEventListener('click', () => frame.contentWindow && frame.contentWindow.postMessage({ source: 'dock-emulator', type: 'jump', target }, location.origin));
+  $(parent).append(b); navButtons[target] = b;
+}
+addNav('navSetup', 'group', '?', 'Group page');
+addNav('navSetup', 'groupA', 'A', 'Group A, then Landing');
+addNav('navSetup', 'groupB', 'B', 'Group B, then Landing');
+addNav('navSetup', 'groupC', 'C', 'Group C, then Landing');
+addNav('navSetup', 'landing', '⌂', 'Landing page');
+addNav('navSetup', 'setup', '+', 'New receiving');
+[['1', 'Barcode'], ['2', 'Lot & expiration'], ['3', 'Packaging'], ['4', 'Ingredients'], ['5', 'Nutrition']]
+  .forEach(([n, label]) => addNav('navSteps', n, n, label));
+addNav('navTag', 'review', '✓', 'Review pictures');
+addNav('navTag', 'tag', '#', 'Tag assignment');
+function markNav(target) {
+  // Every screen's top bar runs up under the status bar, so the status bar takes the bar's colour.
+  document.querySelector('.statusbar').style.background = target === 'landing' ? '#131314' : '#1E1F20';
+  for (const [k, b] of Object.entries(navButtons)) b.classList.toggle('active', k === target); }
+
+function render(values) {
+  for (const [key] of toggles) $('t-' + key).checked = !!values[key];
+  for (const key of ['lot', 'bestBy', 'nextTag']) if (document.activeElement !== $(key)) $(key).value = values[key] ?? '';
+  if (values.scanGtin && [...$('product').options].some(o => o.value === values.scanGtin)) $('product').value = values.scanGtin;
+}
+
+window.addEventListener('message', (e) => {
+  if (e.origin !== location.origin || !e.data || e.data.source !== 'dock-app') return;
+  $('dot').classList.add('on'); $('conn').textContent = 'Connected to the app (simulated camera)';
+  $('build').textContent = e.data.build;
+  if (e.data.type === 'nav') markNav(e.data.target);
+  else if (e.data.type === 'ready') send(mockValues()); // re-apply saved mock settings after every reload
+  else { Object.assign(state, e.data.values); persist(); render(state); }
+});
+
+function tick() { $('clock').textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M/i, ''); }
+tick(); setInterval(tick, 30000);
+sizeDevice();
+frame.src = appUrl;
+</script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+{
+ "products": [
+  {
+   "gtin": "00078742351827",
+   "name": "Provolone Cheese 5lb Bag"
+  },
+  {
+   "gtin": "00070852993010",
+   "name": "Whole Milk 1 gal"
+  },
+  {
+   "gtin": "00011161201014",
+   "name": "Unsalted Butter 1lb"
+  },
+  {
+   "gtin": "00011110889126",
+   "name": "Arborio Rice 10lb Bag"
+  },
+  {
+   "gtin": "00033383000213",
+   "name": "Roma Tomatoes 25lb Case"
+  },
+  {
+   "gtin": "00041383090172",
+   "name": "Heavy Cream ½ gal"
+  },
+  {
+   "gtin": "00078742080161",
+   "name": "Shredded Mozzarella 5lb"
+  },
+  {
+   "gtin": "00011110040718",
+   "name": "Large Eggs 15 dz"
+  },
+  {
+   "gtin": "00074865001014",
+   "name": "Chicken Thighs 40lb Case"
+  },
+  {
+   "gtin": "00074865102018",
+   "name": "Canola Oil 35lb"
+  },
+  {
+   "gtin": "00078742115108",
+   "name": "Parmesan Wedge 2lb"
+  },
+  {
+   "gtin": "00042000123457",
+   "name": "Paper Napkins 6000ct"
+  },
+  {
+   "gtin": "00024600010030",
+   "name": "Kosher Salt 3lb"
+  },
+  {
+   "gtin": "00850007770013",
+   "name": "Atlantic Salmon Fillet 10lb"
+  },
+  {
+   "gtin": "00033383655017",
+   "name": "Yellow Onions 50lb"
+  },
+  {
+   "gtin": "00033383655024",
+   "name": "Russet Potatoes 50lb"
+  },
+  {
+   "gtin": "00078742351834",
+   "name": "Cheddar Block 5lb"
+  },
+  {
+   "gtin": "00078742351841",
+   "name": "Greek Yogurt 32oz"
+  },
+  {
+   "gtin": "00036000291452",
+   "name": "Facial Tissue 3-pack"
+  },
+  {
+   "gtin": "04006381333931",
+   "name": "Highlighter Pens 4ct"
+  },
+  {
+   "gtin": "05901234123457",
+   "name": "Sample EAN Product"
+  }
+ ]
+}

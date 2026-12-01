@@ -1,0 +1,34 @@
+{
+ "catalog": [
+  {
+   "name": "Roma Tomatoes",
+   "category": "Produce",
+   "icon": "nutrition"
+  },
+  {
+   "name": "Fresh Basil",
+   "category": "Herbs",
+   "icon": "eco"
+  },
+  {
+   "name": "Flat-leaf Parsley",
+   "category": "Herbs",
+   "icon": "eco"
+  },
+  {
+   "name": "Sourdough Loaf",
+   "category": "Local bakery",
+   "icon": "bakery_dining"
+  },
+  {
+   "name": "Brioche Buns 12ct",
+   "category": "Local bakery",
+   "icon": "bakery_dining"
+  },
+  {
+   "name": "Yellow Onions",
+   "category": "Produce",
+   "icon": "nutrition"
+  }
+ ]
+}

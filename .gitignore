@@ -1,0 +1,13 @@
+.DS_Store
+node_modules/
+.env
+.env.*
+!.env.example
+dist/
+build/
+*.log
+
+# Claude Design export: keep only the prototype HTML and README in git
+cafeops-scanner/design/*
+!cafeops-scanner/design/Dock Scanner.dc.html
+!cafeops-scanner/design/README.md

@@ -1,0 +1,23 @@
+{
+ "note": "Seeded CafeOps history for demoing duplicate match and the tag-in-use safeguard [inferred].",
+ "items": [
+  {
+   "id": "h1",
+   "batchId": "CafeOps",
+   "vendor": "Sysco Foods",
+   "name": "Provolone Cheese 5lb Bag",
+   "gtin": "00078742351827",
+   "lot": "B8491",
+   "bestBy": "10/24/2026",
+   "qrTag": "QR-104118",
+   "scannedAt": "2026-10-21T08:15:00",
+   "photoIds": [
+    "asset:assets/sim/1-barcode.jpg",
+    "asset:assets/sim/2-lot-exp.jpg",
+    "asset:assets/sim/3-package.jpg",
+    "asset:assets/sim/4-ingredients.jpg",
+    "asset:assets/sim/5-nutrition.jpg"
+   ]
+  }
+ ]
+}
